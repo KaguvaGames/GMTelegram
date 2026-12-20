@@ -1,0 +1,67 @@
+// Tests with a made-up bot token and a pretend Telegram on this computer.   node server/test.mjs
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import crypto from "node:crypto";
+import { checkInitData } from "./telegram_check.mjs";
+import { makeServer } from "./server.mjs";
+
+const TOKEN = "123456:TEST-not-a-real-token", SECRET = "hook-secret";
+let passed = 0, failed = 0;
+const check = (ok, what) => { ok ? passed++ : (failed++, console.log("FAIL " + what)); };
+function sign(fields, token = TOKEN) {           // what Telegram does
+  const text = Object.keys(fields).sort().map((k) => `${k}=${fields[k]}`).join("\n");
+  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
+  return new URLSearchParams({ ...fields, hash: crypto.createHmac("sha256", secret).update(text).digest("hex") }).toString();
+}
+const now = Math.floor(Date.now() / 1000), user = JSON.stringify({ id: 777000111, first_name: "Ana & Zoë 😀", language_code: "es" });
+const good = { auth_date: String(now), query_id: "AAA", signature: "abc", start_param: "room42", user };
+const r = checkInitData(sign(good), TOKEN);
+check(r.ok && r.user.id === 777000111 && r.user.first_name === "Ana & Zoë 😀" && r.start_param === "room42", "good data");
+check(!checkInitData(sign(good).replace("777000111", "777000112"), TOKEN).ok, "another player's id");
+check(!checkInitData(sign(good, "other"), TOKEN).ok, "another bot");
+check(!checkInitData(sign(good) + "&x=1", TOKEN).ok, "a field more");
+check(!checkInitData(sign(good) + "&user=1", TOKEN).ok, "a field twice");
+check(!checkInitData(sign(good).replace(/hash=\w+/, "hash=zz"), TOKEN).ok, "a broken hash");
+check(!checkInitData(sign(good).replace(/&?hash=\w+/, ""), TOKEN).ok, "no hash");
+check(!checkInitData(sign({ ...good, auth_date: String(now - 90000) }), TOKEN).ok, "old data");
+check(!checkInitData(sign({ ...good, auth_date: String(now + 9000) }), TOKEN).ok, "data from tomorrow");
+check(!checkInitData(sign({ ...good, auth_date: "x" }), TOKEN).ok, "no date");
+for (const v of ["", undefined, null, 5, {}, "a".repeat(9000)]) check(!checkInitData(v, TOKEN).ok, "nonsense " + typeof v);
+check(checkInitData(sign({ auth_date: String(now) }), TOKEN).user === null, "no player");
+
+const calls = [];
+const listen = (s) => new Promise((ok) => s.listen(0, "127.0.0.1", () => ok(s.address().port)));
+const telegram = http.createServer((q, s) => { let b = ""; q.on("data", (c) => b += c); q.on("end", () => { calls.push([q.url.split("/").pop(), JSON.parse(b)]); s.end(JSON.stringify({ ok: true, result: q.url.includes("Invoice") ? "https://t.me/$pretend" : true })); }); });
+const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "gmtelegram-")), "orders.json");
+const api = "http://127.0.0.1:" + await listen(telegram), logs = [];
+const start = async () => { const s = makeServer({ token: TOKEN, webhookSecret: SECRET, origin: "https://game.example", api, file, log: (t) => logs.push(t) }); return [s, "http://127.0.0.1:" + await listen(s)]; };
+let [server, base] = await start();
+const post = async (url, body, headers = {}) => { const a = await fetch(base + url, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) }); return [a.status, await a.json().catch(() => ({})), a.headers]; };
+const me = sign(good), other = sign({ ...good, user: JSON.stringify({ id: 5 }) }), hook = { "x-telegram-bot-api-secret-token": SECRET };
+let a = await post("/me", { init_data: me });
+check(a[0] === 200 && a[1].user_id === "777000111" && a[1].coins === 0 && a[2].get("access-control-allow-origin") === "https://game.example", "/me");
+check((await post("/me", { init_data: "hash=1" }))[0] === 401, "/me with false data");
+check((await post("/me", "nonsense"))[0] === 500, "not JSON");
+check((await post("/buy", { init_data: me, item: "constructor" }))[0] === 400, "no such item");
+a = await post("/buy", { init_data: me, item: "coins50" });
+const order = a[1].order;
+check(a[1].invoice_url === "https://t.me/$pretend" && calls[0][1].currency === "XTR" && calls[0][1].provider_token === "" && calls[0][1].prices[0].amount === 10, "/buy");
+check((await post("/order", { init_data: me, order }))[1].paid === false, "not paid yet");
+check((await post("/order", { init_data: other, order }))[0] === 404, "another player's order");
+const ask = (id, amount) => post("/webhook", { pre_checkout_query: { id, currency: "XTR", total_amount: amount, invoice_payload: order } }, hook);
+check((await post("/webhook", {}, {}))[0] === 403, "a webhook without the secret");
+await ask("q1", 10); check(calls.at(-1)[1].ok === true, "checkout allowed");
+await ask("q2", 1); check(calls.at(-1)[1].ok === false, "a wrong price");
+const paid = { message: { successful_payment: { currency: "XTR", total_amount: 10, invoice_payload: order, telegram_payment_charge_id: "charge1" } } };
+await post("/webhook", paid, hook); await post("/webhook", paid, hook);
+a = await post("/order", { init_data: me, order }); check(a[1].paid && a[1].coins === 50, "paid once, though told twice");
+await ask("q3", 10); check(calls.at(-1)[1].ok === false, "an order that is already paid");
+server.close(); [server, base] = await start();
+check((await post("/me", { init_data: me }))[1].coins === 50, "kept after a restart");
+check(JSON.parse(fs.readFileSync(file, "utf8")).orders[order].charge_id === "charge1", "charge id kept");
+telegram.closeAllConnections(); telegram.close(); await new Promise((ok) => setTimeout(ok, 50));
+check((await post("/buy", { init_data: me, item: "coins50" }))[0] === 500 && !logs.join().includes(TOKEN), "Telegram can't be reached; the token isn't in the log");
+server.closeAllConnections(); server.close(); fs.rmSync(path.dirname(file), { recursive: true });
+console.log(`RESULT=${failed ? "FAIL" : "PASS"} passed ${passed} failed ${failed}`); process.exitCode = failed ? 1 : 0;

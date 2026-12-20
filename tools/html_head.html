@@ -1,0 +1,12 @@
+<GM_HTML5_PreHead>
+<script>
+/* GMTelegram: ?telegram_mock=1 in the address starts Telegram's script as if a pretend Telegram had opened the game */
+if (/[?&]telegram_mock=1/.test(location.search)) {
+  location.hash = "tgWebAppPlatform=android&tgWebAppVersion=" + ((/telegram_mock_version=([0-9.]+)/.exec(location.search) || [])[1] || "9.6") + "&tgWebAppData=" + encodeURIComponent("auth_date=1790000000&start_param=room42&hash=mock" +
+    (/telegram_mock_user=0/.test(location.search) ? "" : "&user=" + encodeURIComponent('{"id":777000111,"first_name":"Test","last_name":"Player","username":"test_player","language_code":"en"}'))) +
+    "&tgWebAppThemeParams=" + encodeURIComponent('{"bg_color":"#17212b","text_color":"#f5f5f5","button_color":"#5288c1","button_text_color":"#ffffff","hint_color":"#708499","secondary_bg_color":"#232e3c"}');
+}
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>html, body { height: 100%; overflow: hidden } canvas { display: block }</style>
+</GM_HTML5_PreHead>

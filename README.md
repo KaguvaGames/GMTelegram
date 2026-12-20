@@ -1,0 +1,36 @@
+# GMTelegram
+
+Telegram Mini Apps for GameMaker: an HTML5 game inside Telegram, with functions that start with `telegram_`.
+
+- The player, the start parameter and the signed start data, with a server example that checks them.
+- Theme colours, safe areas, full screen, Telegram's back and main buttons, vibration, popups.
+- Saves in Telegram's cloud, on the device, or encrypted.
+- Payments with Telegram Stars, sharing, stories, home screen shortcut, motion sensors, QR scanner.
+- The game and its sound stop while it is minimized.
+- Every callback runs exactly once. Nothing happens outside Telegram and on other platforms.
+- A pretend mode, so that you can test without Telegram: `?telegram_mock=1`.
+
+[Guide](docs/GUIDE.md) with every function, Telegram's rules and how to publish. [Server](server/README.md). [Comparison](docs/COMPARISON.md) with Playgama's bridge. [Tests](TESTING.md).
+
+## Tests
+
+| Where | Result |
+|---|---|
+| HTML5, headless Edge on Windows: pretend mode | 97 passed, 0 failed |
+| HTML5, headless Edge on Windows: pretend app, Bot API 9.6 | 87 passed, 0 failed |
+| HTML5, headless Edge on Windows: pretend app, no player | 85 passed, 0 failed |
+| HTML5, headless Edge on Windows: very old Telegram (6.0) | 27 passed, 0 failed |
+| HTML5, headless Edge on Windows: outside Telegram | 31 passed, 0 failed |
+| HTML5, headless Edge on Windows: Telegram's script missing | 31 passed, 0 failed |
+| Windows, macOS, Linux, Android, iOS: the functions do nothing there | not run |
+| Server example (`node server/test.mjs`), made-up token and pretend Telegram | 32 passed, 0 failed |
+
+**Not tried:** Telegram itself (phones, desktop, web), real payments, a real bot token, real phones. That needs your Telegram account and a bot. The tests run Telegram's own script with a pretend app behind it.
+
+**Not included** as functions: location, fingerprint, contact, emoji status, choosing chats, downloads. `telegram_call` reaches them, untested.
+
+<img src="docs/images/phone.png" width="240" alt="The demo on a phone-sized page"> <img src="docs/images/desktop.png" width="480" alt="The demo on a wide page">
+
+## Licence
+
+Free to use, also in games you sell: put "Uses GMTelegram by Kaguva Games" in the credits. See [LICENSE](LICENSE). Telegram's script isn't in this repository: the page loads it from telegram.org. This project isn't made or approved by Telegram.

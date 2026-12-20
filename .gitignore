@@ -1,0 +1,8 @@
+# test output
+# Igor / IDE output
+**/output/
+**/out/
+*.user
+.vs/
+# the plans folder holds your copy of Telegram's script, which isn't ours to share
+tools/web/plans/

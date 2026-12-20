@@ -1,0 +1,7 @@
+GMTelegram contains this work of others:
+
+- The demo's font picture (source/GMTelegram_gml/fonts/fnt_ui) is made from Noto Sans,
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic),
+  under the SIL Open Font License 1.1 (text: https://openfontlicense.org). The extension itself doesn't need it.
+
+Not included: Telegram's script. The game's page loads it from telegram.org.

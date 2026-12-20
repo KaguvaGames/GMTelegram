@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMTelegram_API",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMTelegram_API",
+  "parent":{"name":"GMTelegram","path":"folders/GMTelegram.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
