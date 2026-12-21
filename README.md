@@ -31,6 +31,11 @@ Telegram Mini Apps for GameMaker: an HTML5 game inside Telegram, with functions 
 
 <img src="docs/images/phone.png" width="240" alt="The demo on a phone-sized page"> <img src="docs/images/desktop.png" width="480" alt="The demo on a wide page">
 
+## Support
+
+GMTelegram is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 Free to use, also in games you sell: put "Uses GMTelegram by Kaguva Games" in the credits. See [LICENSE](LICENSE). Telegram's script isn't in this repository: the page loads it from telegram.org. This project isn't made or approved by Telegram.
