@@ -12,6 +12,19 @@ Telegram Mini Apps for GameMaker: an HTML5 game inside Telegram, with functions 
 
 [Guide](docs/GUIDE.md) with every function, Telegram's rules and how to publish. [Server](server/README.md). [Comparison](docs/COMPARISON.md) with Playgama's bridge. [Tests](TESTING.md).
 
+## When to use it
+
+**A good choice for:**
+
+- Web games opened inside Telegram that use the player's name, Telegram's buttons, sharing and its cloud saves.
+- Selling things in a Telegram game with Telegram Stars, the only payment Telegram allows there for digital goods.
+
+**Better with something else:**
+
+- A game that only needs to be shared in a chat: a normal web page and its link need no bot and no extension.
+- Android, iOS and computer builds: the functions do nothing there, since it is only for web games inside Telegram.
+- Launch day without your own tests: it has never run inside the real Telegram, only with a pretend app.
+
 ## Tests
 
 | Where | Result |
